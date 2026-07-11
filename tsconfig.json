@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Eunoia - Gestión de Evoluciones</title>
+    <link rel="manifest" href="/manifest.json" />
+    <meta name="theme-color" content="#06b6d4" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <script src="https://www.google.com/recaptcha/enterprise.js?render=6Lfv2EstAAAAAMA4APC940n8e4ZTKpFD9u9YzTLQ"></script>
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/sw.js').then((reg) => {
+            console.log('Service Worker registered successfully.');
+            // Force checking for updates immediately on page load to trigger the self-healing activate event
+            reg.update();
+          }).catch(err => {
+            console.log('SW registration failed: ', err);
+          });
+        });
+      }
+
+      // Browser-level cache purge fallback
+      if ('caches' in window) {
+        caches.keys().then((keys) => {
+          if (keys.length > 0) {
+            keys.forEach((key) => {
+              caches.delete(key).then(() => {
+                console.log('Cleared client-side cache:', key);
+              });
+            });
+            // Force reload once if this is the first session-cleanup to fetch fresh bundle
+            if (!localStorage.getItem('eunoia_hard_cleared_v1')) {
+              localStorage.setItem('eunoia_hard_cleared_v1', 'true');
+              setTimeout(() => {
+                window.location.reload();
+              }, 300);
+            }
+          }
+        });
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+

@@ -1,0 +1,113 @@
+export interface ResidentClinicalHistory {
+  birthPlace?: string;
+  address?: string;
+  phone?: string;
+  emergencyContactName?: string;
+  emergencyContactPhone?: string;
+  healthInsurance?: string;
+  insuranceNumber?: string;
+  bloodType?: string;
+  personalAntecedents?: string;
+  familyAntecedents?: string;
+  allergies?: string;
+}
+
+export interface ResidentMedication {
+  id: string;
+  name: string;
+  dose: string;
+  frequency: string;
+  professional: string;
+  startDate?: string;
+  status: "activo" | "suspendido";
+}
+
+export interface ResidentDisease {
+  id: string;
+  code: string; // CIE-10, e.g. "F32.9"
+  name: string;  // e.g. "Trastorno afectivo bipolar"
+  dateOfDiagnosis?: string;
+  severity: "leve" | "moderado" | "grave";
+  notes?: string;
+}
+
+export interface Resident {
+  id: string;
+  name: string;
+  surname: string;
+  dni?: string;
+  birthDate?: string;
+  diagnostic?: string; // Diagnóstico / Historial Clínico
+  active: boolean;
+  clinicalHistory?: ResidentClinicalHistory;
+  medications?: ResidentMedication[];
+  diseases?: ResidentDisease[];
+  allowedUsernames?: string[];
+  allowedSpecialties?: string[];
+}
+
+export interface FileAttachment {
+  name: string;
+  size: string;
+  type: string;
+}
+
+export interface CodifiedDiagnosis {
+  cie10Code: string;          // Código CIE-10-AR (ej: F41.1)
+  cie10Text: string;          // Descripción oficial CIE-10
+  snomedCode: string;         // Código de concepto SNOMED-CT (ej: 197480006)
+  snomedText: string;         // Término preferido SNOMED-CT
+  clinicalStatus: "active" | "recurrence" | "relapse" | "remission" | "resolved";
+  verificationStatus: "unconfirmed" | "provisional" | "differential" | "confirmed" | "refuted" | "entered-in-error";
+}
+
+export interface EvolutionReport {
+  id: string;
+  residentId: string;
+  residentName: string;
+  residentSurname: string;
+  period: string;
+  date: string; // ISO Date YYYY-MM-DD
+  professionalName: string;
+  professionalSpecialty: string;
+  observations: string;
+  attachments?: FileAttachment[];
+  printedStatus: "pending" | "printed";
+  createdAt: string;
+  signatureHash?: string; // Sello hash criptográfico SHA-256 de integridad
+  signedBy?: string;      // Profesional firmante con su matrícula
+  signedAt?: string;      // Fecha/hora exacta de la firma digital
+  category?: "evolucion" | "consentimiento" | "indicaciones" | "enfermeria" | "quirurgico" | "dietaria" | "vacunacion" | "estudios";
+  codifiedDiagnosis?: CodifiedDiagnosis; // Diagnóstico estructurado según CIE-10 / SNOMED-CT
+}
+
+export interface AuditLog {
+  id: string;
+  timestamp: string;
+  username: string;
+  userFullName: string;
+  userRole: string;
+  action: string;
+  details: string;
+  entityId?: string;
+  entityType?: "resident" | "report" | "user" | "fhir" | "system";
+  ipAddress: string;
+  integrityHash: string; // Hash SHA-256 de la transacción para auditorías
+}
+
+export interface UserSession {
+  username: string;
+  role: "admin" | "terapeuta";
+  fullName: string;
+  specialty?: string;
+}
+
+export interface ClinicalUser {
+  username: string;
+  password?: string;
+  fullName: string;
+  specialty: string;
+  role: "terapeuta" | "admin";
+  active: boolean;
+}
+

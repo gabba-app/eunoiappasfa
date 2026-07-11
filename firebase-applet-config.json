@@ -1,0 +1,292 @@
+import { Resident, EvolutionReport, ClinicalUser } from "./types";
+
+export const SPECIALTIES = [
+  "Psicología",
+  "Psiquiatría",
+  "Terapia Ocupacional",
+  "Acompañamiento Terapéutico",
+  "Musicoterapia",
+  "Trabajo Social",
+  "Nutrición Clínica",
+  "Psicopedagogía",
+  "Tallerista",
+  "Auxiliar"
+];
+
+export const INITIAL_RESIDENTS: Resident[] = [
+  {
+    id: "1",
+    name: "Sofía",
+    surname: "González",
+    dni: "44.234.567",
+    birthDate: "2003-05-12",
+    diagnostic: "Trastorno de Ansiedad Generalizada con impulsividad asociada",
+    active: true,
+    clinicalHistory: {
+      birthPlace: "Concordia, Entre Ríos",
+      address: "Urquiza 421, Concordia",
+      phone: "345-4221133",
+      emergencyContactName: "Marta González (Madre)",
+      emergencyContactPhone: "345-154992211",
+      healthInsurance: "IOSPER",
+      insuranceNumber: "302219488-02",
+      bloodType: "A+",
+      personalAntecedents: "Diagnosticada a los 18 años tras crisis de pánico reiteradas. Presenta hipersensibilidad a la frustración y episodios de impulsividad leve.",
+      familyAntecedents: "Tía materna con diagnóstico de Trastorno Depresivo Mayor.",
+      allergies: "Penicilina"
+    },
+    medications: [
+      {
+        id: "m1",
+        name: "Sertralina",
+        dose: "100 mg",
+        frequency: "1 comprimido por la mañana",
+        professional: "Dr. Esteban Altieri (Psiquiatra)",
+        startDate: "2025-10-15",
+        status: "activo"
+      },
+      {
+        id: "m2",
+        name: "Clonazepam",
+        dose: "0.5 mg",
+        frequency: "1 comprimido por la noche",
+        professional: "Dr. Esteban Altieri (Psiquiatra)",
+        startDate: "2026-02-10",
+        status: "activo"
+      }
+    ],
+    diseases: [
+      {
+        id: "d1",
+        code: "F41.1",
+        name: "Trastorno de ansiedad generalizada",
+        dateOfDiagnosis: "2021-06-14",
+        severity: "moderado",
+        notes: "Estable bajo tratamiento psicofarmacológico continuado y psicoterapia."
+      }
+    ]
+  },
+  {
+    id: "2",
+    name: "Bautista",
+    surname: "Maidana",
+    dni: "45.112.983",
+    birthDate: "2004-11-20",
+    diagnostic: "Trastorno del Espectro Autista (Grado 2) con desregulación sensorial",
+    active: true,
+    clinicalHistory: {
+      birthPlace: "Federación, Entre Ríos",
+      address: "Las Heras 890, Concordia",
+      phone: "345-4239845",
+      emergencyContactName: "Jorge Maidana (Padre)",
+      emergencyContactPhone: "345-156003322",
+      healthInsurance: "OSECAC",
+      insuranceNumber: "5-223456-1",
+      bloodType: "O+",
+      personalAntecedents: "Diagnosticado en la infancia temprana. Presenta hipersensibilidad táctil y auditiva moderada-grave, dificultades en la comunicación social recíproca y conductas de apego a rutinas fijas.",
+      familyAntecedents: "Sin antecedentes familiares psiquiátricos reportados directamente.",
+      allergies: "Ninguna conocida"
+    },
+    medications: [
+      {
+        id: "m3",
+        name: "Risperidona",
+        dose: "1 mg",
+        frequency: "0.5 mg cada 12 horas",
+        professional: "Dr. Esteban Altieri (Psiquiatra)",
+        startDate: "2024-03-20",
+        status: "activo"
+      }
+    ],
+    diseases: [
+      {
+        id: "d2",
+        code: "F84.0",
+        name: "Autismo infantil (TGD)",
+        dateOfDiagnosis: "2010-09-05",
+        severity: "moderado",
+        notes: "Requiere adaptaciones sensoriales ambientales frecuentes y rutinas altamente estructuradas."
+      }
+    ]
+  },
+  {
+    id: "3",
+    name: "Camila",
+    surname: "Vázquez",
+    dni: "42.876.543",
+    birthDate: "2001-08-15",
+    diagnostic: "Trastorno Afectivo Bipolar en fase de estabilización clínica",
+    active: true,
+    clinicalHistory: {
+      birthPlace: "Chajarí, Entre Ríos",
+      address: "San Martín 1545, Concordia",
+      phone: "345-4298124",
+      emergencyContactName: "Laura Vázquez (Hermana)",
+      emergencyContactPhone: "345-154112233",
+      healthInsurance: "PAMI",
+      insuranceNumber: "150345678912/03",
+      bloodType: "B-",
+      personalAntecedents: "Trastorno bipolar tipo I con episodios de manía previos. Internación breve para ajuste de dosis en clínica psiquiátrica en 2024. Actualmente bajo control clínico estricto.",
+      familyAntecedents: "Abuela paterna con trastorno bipolar tipo II.",
+      allergies: "Ninguna conocida"
+    },
+    medications: [
+      {
+        id: "m4",
+        name: "Carbonato de Litio",
+        dose: "900 mg",
+        frequency: "300 mg cada 8 horas",
+        professional: "Dr. Esteban Altieri (Psiquiatra)",
+        startDate: "2024-11-12",
+        status: "activo"
+      },
+      {
+        id: "m5",
+        name: "Quetiapina",
+        dose: "100 mg",
+        frequency: "1 comprimido por la noche",
+        professional: "Dr. Esteban Altieri (Psiquiatra)",
+        startDate: "2025-01-20",
+        status: "activo"
+      }
+    ],
+    diseases: [
+      {
+        id: "d3",
+        code: "F31.9",
+        name: "Trastorno afectivo bipolar, no especificado",
+        dateOfDiagnosis: "2023-04-18",
+        severity: "grave",
+        notes: "Se aconseja control de litemia sérica cada 3 meses para mantener rango terapéutico óptimo (0.6 - 1.2 mEq/L)."
+      }
+    ]
+  },
+  {
+    id: "4",
+    name: "Mateo",
+    surname: "Palacios",
+    dni: "43.990.112",
+    birthDate: "2002-02-28",
+    diagnostic: "Trastorno de la conducta alimentaria (TCA) y reestructuración cognitiva",
+    active: true,
+    clinicalHistory: {
+      birthPlace: "Concordia, Entre Ríos",
+      address: "Pellegrini 112, Concordia",
+      phone: "345-4309112",
+      emergencyContactName: "Roberto Palacios (Padre)",
+      emergencyContactPhone: "345-154334455",
+      healthInsurance: "Sancor Salud",
+      insuranceNumber: "450911-01",
+      bloodType: "O-",
+      personalAntecedents: "Manifestación inicial de conductas restrictivas y purgas a los 16 años. Proceso continuado de terapia ocupacional alimentaria y nutrición especializada.",
+      familyAntecedents: "Madre con antecedentes de trastorno de ansiedad y restricción alimentaria.",
+      allergies: "Polvo y ácaros"
+    },
+    medications: [
+      {
+        id: "m6",
+        name: "Fluoxetina",
+        dose: "20 mg",
+        frequency: "1 comprimido por la mañana",
+        professional: "Dr. Esteban Altieri (Psiquiatra)",
+        startDate: "2025-08-01",
+        status: "activo"
+      }
+    ],
+    diseases: [
+      {
+        id: "d4",
+        code: "F50.9",
+        name: "Trastorno de la conducta alimentaria, no especificado",
+        dateOfDiagnosis: "2022-11-30",
+        severity: "moderado",
+        notes: "Sostener abordaje coordinado con Nutrición Clínica para evitar recaídas y fijar pautas alimenticias saludables."
+      }
+    ]
+  }
+];
+
+export const INITIAL_REPORTS: EvolutionReport[] = [
+  {
+    id: "r1",
+    residentId: "1",
+    residentName: "Sofía",
+    residentSurname: "González",
+    period: "Junio 2026",
+    date: "2026-06-30",
+    professionalName: "Lic. María Luz Gómez",
+    professionalSpecialty: "Psicología",
+    category: "evolucion",
+    observations: "Sofía ha mostrado avances muy significativos en la tolerancia a situaciones de frustración moderada dentro de los talleres de Eunoia. Logró aplicar técnicas de respiración diafragmática de manera autónoma ante un estímulo estresor en el espacio común. Se observa una disminución del 30% en los autoregistros de episodios de ansiedad aguda. Sigue participando activamente del taller de habilidades sociales.",
+    attachments: [
+      { name: "Autoregistro_Ansiedad_Sofia_Junio.pdf", size: "1.2 MB", type: "application/pdf" }
+    ],
+    printedStatus: "pending",
+    createdAt: "2026-06-30T18:30:00.000Z"
+  },
+  {
+    id: "r2",
+    residentId: "1",
+    residentName: "Sofía",
+    residentSurname: "González",
+    period: "Junio 2026",
+    date: "2026-06-29",
+    professionalName: "Dr. Esteban Altieri",
+    professionalSpecialty: "Psiquiatría",
+    category: "indicaciones",
+    observations: "Paciente concurre a control psicofarmacológico acompañada por su terapeuta de sala. Refiere buena tolerancia al esquema actual (Sertralina 100mg/día). Se constata sueño reparador de 8 horas promedio, sin pesadillas ni interrupciones severas. Examen mental: orientada en tiempo y espacio, discurso coherente, afecto congruente. Se decide sostener la misma dosificación y coordinar nuevo control presencial en 30 días.",
+    printedStatus: "printed",
+    createdAt: "2026-06-29T11:15:00.000Z"
+  },
+  {
+    id: "r3",
+    residentId: "2",
+    residentName: "Bautista",
+    residentSurname: "Maidana",
+    period: "Mayo 2026",
+    date: "2026-05-27",
+    professionalName: "Lic. Clara Massera",
+    professionalSpecialty: "Terapia Ocupacional",
+    category: "enfermeria",
+    observations: "Bautista continúa progresando de manera estable en las actividades de integración sensorial. Durante las sesiones del mes, logramos incorporar de forma exitosa el uso de auriculares de cancelación de ruido activo durante los momentos de mayor estímulo sonoro en el comedor de Eunoia. Presenta una respuesta más organizada y disminuyeron los bloqueos motores por hipersensibilidad.",
+    printedStatus: "printed",
+    createdAt: "2026-05-27T16:45:00.000Z"
+  },
+  {
+    id: "r4",
+    residentId: "1",
+    residentName: "Sofía",
+    residentSurname: "González",
+    period: "Mayo 2026",
+    date: "2026-05-25",
+    professionalName: "Lic. María Luz Gómez",
+    professionalSpecialty: "Psicología",
+    category: "consentimiento",
+    observations: "Durante el mes de Mayo consolidamos el reconocimiento de disparadores emocionales cotidianos. Sofía logró completar el mapeo cognitivo individual. Presentó un episodio aislado de desregulación emocional asociado a la visita familiar, del cual pudo recuperarse con contención y uso de técnicas de enraizamiento ('grounding 5-4-3-2-1') asistido por su acompañante terapéutico de guardia.",
+    printedStatus: "printed",
+    createdAt: "2026-05-25T15:20:00.000Z"
+  },
+  {
+    id: "r5",
+    residentId: "3",
+    residentName: "Camila",
+    residentSurname: "Vázquez",
+    period: "Junio 2026",
+    date: "2026-06-26",
+    professionalName: "Lic. Facundo Altamirano",
+    professionalSpecialty: "Musicoterapia",
+    category: "estudios",
+    observations: "Camila participó activamente en los espacios grupales de expresión sonora. Se destaca su capacidad de liderazgo en la organización de ensambles rítmicos. Las actividades cooperativas disminuyen su labilidad afectiva y mejoran su foco atencional de manera inmediata. Se sugiere continuar reforzando su rol proactivo en actividades expresivas.",
+    printedStatus: "printed",
+    createdAt: "2026-06-26T10:00:00.000Z"
+  }
+];
+
+export const INITIAL_USERS: ClinicalUser[] = [
+  { username: "administrador", password: "administrador", fullName: "Administrador General", specialty: "Administración", role: "admin", active: true },
+  { username: "mlgomez", password: "concordia2026", fullName: "Lic. María Luz Gómez", specialty: "Psicología", role: "terapeuta", active: true },
+  { username: "ealtieri", password: "concordia2026", fullName: "Dr. Esteban Altieri", specialty: "Psiquiatría", role: "terapeuta", active: true },
+  { username: "cmassera", password: "concordia2026", fullName: "Lic. Clara Massera", specialty: "Terapia Ocupacional", role: "terapeuta", active: true },
+  { username: "faltamirano", password: "concordia2026", fullName: "Lic. Facundo Altamirano", specialty: "Musicoterapia", role: "terapeuta", active: true }
+];
+

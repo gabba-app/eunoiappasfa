@@ -1,0 +1,124 @@
+/**
+ * EUNOIA SECURE CLINICAL GATEWAY - CRYPTOGRAPHIC VERIFICATION ENGINE
+ * 
+ * Este módulo provee la lógica criptográfica asimétrica para validar
+ * Firmas Electrónicas Médicas de acuerdo con la Ley N° 25.506 de Firma Digital y la
+ * Ley N° 26.529 de Derechos del Paciente e Historia Clínica Electrónica en la República Argentina.
+ * 
+ * Algoritmo Estándar Utilizado: ECDSA (Elliptic Curve Digital Signature Algorithm) con Curva P-256 y SHA-256.
+ * Este enfoque garantiza el No Repudio y la Integridad Absoluta de cada evolución clínica registrada.
+ */
+
+export interface SignatureValidationPayload {
+  residentId: string;
+  professionalUsername: string;
+  observationsHash: string; // Hash SHA-256 del contenido textual de la evolución
+  timestamp: string;
+}
+
+/**
+ * Valida de forma asimétrica una firma electrónica médica provista por un profesional.
+ * 
+ * @param publicKeyPem Clave pública en formato SPKI PEM correspondiente al profesional de salud.
+ * @param signatureHex Firma criptográfica resultante en formato hexadecimal.
+ * @param payload Datos estructurados consolidados que fueron firmados.
+ * @returns Promesa que resuelve a booleano indicando validez estricta.
+ */
+export async function verifyMedicalSignature(
+  publicKeyPem: string,
+  signatureHex: string,
+  payload: SignatureValidationPayload
+): Promise<boolean> {
+  try {
+    // 1. Sanitizar y decodificar la clave pública PEM (SPKI)
+    const pemHeader = "-----BEGIN PUBLIC KEY-----";
+    const pemFooter = "-----END PUBLIC KEY-----";
+    const cleanPem = publicKeyPem
+      .replace(pemHeader, "")
+      .replace(pemFooter, "")
+      .replace(/\s+/g, "");
+
+    const binaryDerString = window.atob(cleanPem);
+    const binaryDer = new Uint8Array(binaryDerString.length);
+    for (let i = 0; i < binaryDerString.length; i++) {
+      binaryDer[i] = binaryDerString.charCodeAt(i);
+    }
+
+    // 2. Importar la clave pública al motor criptográfico WebCrypto API
+    const cryptoSubtle = window.crypto?.subtle || (globalThis as any).crypto?.subtle;
+    if (!cryptoSubtle) {
+      throw new Error("WebCrypto API no está disponible en este entorno de ejecución.");
+    }
+
+    const publicKey = await cryptoSubtle.importKey(
+      "spki",
+      binaryDer.buffer,
+      {
+        name: "ECDSA",
+        namedCurve: "P-256",
+      },
+      true,
+      ["verify"]
+    );
+
+    // 3. Serializar el payload de la evolución para reconstruir el mensaje original (Canonical JSON format)
+    const messageString = JSON.stringify({
+      residentId: payload.residentId,
+      professionalUsername: payload.professionalUsername,
+      observationsHash: payload.observationsHash,
+      timestamp: payload.timestamp
+    });
+
+    const encoder = new TextEncoder();
+    const messageBuffer = encoder.encode(messageString);
+
+    // 4. Convertir la firma en formato Hexadecimal a ArrayBuffer para su validación
+    if (signatureHex.length % 2 !== 0) {
+      return false;
+    }
+    const signatureBuffer = new Uint8Array(signatureHex.length / 2);
+    for (let i = 0; i < signatureHex.length; i += 2) {
+      signatureBuffer[i / 2] = parseInt(signatureHex.substring(i, i + 2), 16);
+    }
+
+    // 5. Verificación criptográfica asimétrica estricta de no repudio
+    const isVerified = await cryptoSubtle.verify(
+      {
+        name: "ECDSA",
+        hash: { name: "SHA-256" },
+      },
+      publicKey,
+      signatureBuffer.buffer,
+      messageBuffer
+    );
+
+    return isVerified;
+  } catch (error) {
+    console.error("[CRITICAL CRYPTO FAILURE] Error durante la validación de firma asimétrica:", error);
+    return false;
+  }
+}
+
+/**
+ * Helper para generar el hash SHA-256 de las observaciones y texto clínico del residente.
+ * Garantiza que cualquier alteración posterior del texto anule de inmediato la firma.
+ */
+export async function computeObservationsHash(text: string): Promise<string> {
+  const cryptoSubtle = window.crypto?.subtle || (globalThis as any).crypto?.subtle;
+  if (!cryptoSubtle) {
+    // Fallback básico en entornos no seguros si WebCrypto está deshabilitado
+    let hash = 0;
+    for (let i = 0; i < text.length; i++) {
+      const char = text.charCodeAt(i);
+      hash = (hash << 5) - hash + char;
+      hash = hash & hash;
+    }
+    return "fallback_hash_" + Math.abs(hash).toString(16);
+  }
+
+  const encoder = new TextEncoder();
+  const data = encoder.encode(text);
+  const hashBuffer = await cryptoSubtle.digest("SHA-256", data);
+  const hashArray = Array.from(new Uint8Array(hashBuffer));
+  return hashArray.map(b => b.toString(16).padStart(2, "0")).join("");
+}

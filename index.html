@@ -1,0 +1,240 @@
+/**
+ * Eunoia Concordia - Mapeo de Diagnósticos Interoperables (CIE-10-AR & SNOMED-CT)
+ * Diseñado bajo normativas de interoperabilidad nacional (Red Nacional de Salud Digital / FHIR R4)
+ */
+
+export interface CodifiedDiagnosis {
+  cie10Code: string;          // Código CIE-10-AR (ej: F41.1)
+  cie10Text: string;          // Descripción oficial CIE-10
+  snomedCode: string;         // Código de concepto SNOMED-CT (ej: 197480006)
+  snomedText: string;         // Término preferido SNOMED-CT
+  clinicalStatus: "active" | "recurrence" | "relapse" | "remission" | "resolved";
+  verificationStatus: "unconfirmed" | "provisional" | "differential" | "confirmed" | "refuted" | "entered-in-error";
+}
+
+// JSON Schema oficial para validación de datos de diagnósticos estructurados
+export const CLINICAL_DIAGNOSIS_SCHEMA = {
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "CodifiedClinicalDiagnosis",
+  "description": "Esquema de datos para diagnósticos clínicos interoperables de acuerdo con CIE-10-AR y SNOMED-CT para la Red Nacional de Salud Digital de Argentina.",
+  "type": "object",
+  "properties": {
+    "cie10Code": {
+      "type": "string",
+      "pattern": "^[A-Z][0-9][0-9](\\.[0-9])?$",
+      "description": "Código de clasificación CIE-10-AR con formato estándar de letra seguida de dígitos."
+    },
+    "cie10Text": {
+      "type": "string",
+      "minLength": 3,
+      "description": "Descripción oficial o glosa clínica de la CIE-10."
+    },
+    "snomedCode": {
+      "type": "string",
+      "pattern": "^[0-9]{6,18}$",
+      "description": "Código numérico conceptual único de SNOMED-CT."
+    },
+    "snomedText": {
+      "type": "string",
+      "minLength": 3,
+      "description": "Término clínico preferido de SNOMED-CT."
+    },
+    "clinicalStatus": {
+      "type": "string",
+      "enum": ["active", "recurrence", "relapse", "remission", "resolved"],
+      "description": "Estado clínico del diagnóstico de acuerdo con los estándares HL7 FHIR Condition Clinical Status."
+    },
+    "verificationStatus": {
+      "type": "string",
+      "enum": ["unconfirmed", "provisional", "differential", "confirmed", "refuted", "entered-in-error"],
+      "description": "Nivel de confirmación clínica o veracidad según HL7 FHIR Condition Verification Status."
+    }
+  },
+  "required": ["cie10Code", "cie10Text", "snomedCode", "snomedText", "clinicalStatus", "verificationStatus"],
+  "additionalProperties": false
+};
+
+// Diccionario Nacional Homologado de Referencia en Salud Mental y Neurodesarrollo
+export const CLINICAL_COGNITIVE_CATALOG: Omit<CodifiedDiagnosis, "clinicalStatus" | "verificationStatus">[] = [
+  {
+    cie10Code: "F41.1",
+    cie10Text: "Trastorno de ansiedad generalizada",
+    snomedCode: "197480006",
+    snomedText: "Trastorno de ansiedad generalizada (psicopatología)"
+  },
+  {
+    cie10Code: "F32.9",
+    cie10Text: "Episodio depresivo, no especificado",
+    snomedCode: "370143000",
+    snomedText: "Trastorno depresivo mayor, episodio único, no especificado"
+  },
+  {
+    cie10Code: "F84.0",
+    cie10Text: "Autismo infantil",
+    snomedCode: "35919005",
+    snomedText: "Autismo infantil (trastorno)"
+  },
+  {
+    cie10Code: "F90.0",
+    cie10Text: "Perturbación de la actividad y de la atención",
+    snomedCode: "406506008",
+    snomedText: "Trastorno por déficit de atención con hiperactividad (trastorno)"
+  },
+  {
+    cie10Code: "F20.0",
+    cie10Text: "Esquizofrenia paranoide",
+    snomedCode: "58214004",
+    snomedText: "Esquizofrenia paranoide (psicopatología)"
+  },
+  {
+    cie10Code: "F60.3",
+    cie10Text: "Trastorno de la personalidad emocionalmente inestable",
+    snomedCode: "192080009",
+    snomedText: "Trastorno límite de la personalidad (psicopatología)"
+  },
+  {
+    cie10Code: "F31.9",
+    cie10Text: "Trastorno afectivo bipolar, no especificado",
+    snomedCode: "13746004",
+    snomedText: "Trastorno bipolar (psicopatología)"
+  },
+  {
+    cie10Code: "F43.1",
+    cie10Text: "Trastorno de estrés postraumático",
+    snomedCode: "197738005",
+    snomedText: "Trastorno por estrés postraumático (psicopatología)"
+  },
+  {
+    cie10Code: "F70.9",
+    cie10Text: "Retraso mental leve, sin mención de deterioro del comportamiento",
+    snomedCode: "6153000",
+    snomedText: "Discapacidad intelectual leve (trastorno)"
+  },
+  {
+    cie10Code: "F71.9",
+    cie10Text: "Retraso mental moderado, sin mención de deterioro del comportamiento",
+    snomedCode: "32454002",
+    snomedText: "Discapacidad intelectual moderada (trastorno)"
+  },
+  {
+    cie10Code: "F42.9",
+    cie10Text: "Trastorno obsesivo-compulsivo, no especificado",
+    snomedCode: "191736004",
+    snomedText: "Trastorno obsesivo-compulsivo (psicopatología)"
+  },
+  {
+    cie10Code: "F50.0",
+    cie10Text: "Anorexia nerviosa",
+    snomedCode: "59773001",
+    snomedText: "Anorexia nerviosa (trastorno)"
+  },
+  {
+    cie10Code: "F10.2",
+    cie10Text: "Trastornos mentales y del comportamiento debidos al consumo de alcohol: síndrome de dependencia",
+    snomedCode: "284591009",
+    snomedText: "Dependencia del alcohol (trastorno)"
+  },
+  {
+    cie10Code: "F03.X",
+    cie10Text: "Demencia, no especificada",
+    snomedCode: "52448006",
+    snomedText: "Demencia (trastorno)"
+  },
+  {
+    cie10Code: "G40.9",
+    cie10Text: "Epilepsia, no especificada",
+    snomedCode: "84757009",
+    snomedText: "Epilepsia (trastorno)"
+  },
+  {
+    cie10Code: "I10.X",
+    cie10Text: "Hipertensión esencial (primaria)",
+    snomedCode: "38341003",
+    snomedText: "Hipertensión arterial esencial (trastorno)"
+  },
+  {
+    cie10Code: "E11.9",
+    cie10Text: "Diabetes mellitus no insulinodependiente sin complicaciones",
+    snomedCode: "44054006",
+    snomedText: "Diabetes mellitus tipo 2 (trastorno)"
+  }
+];
+
+/**
+ * Valida de forma estricta un diagnóstico clínico contra el JSON Schema.
+ * Esto asegura el cumplimiento de integridad de datos antes de transmitirse o guardarse.
+ */
+export function validateDiagnosisAgainstSchema(diagnosis: any): { valid: boolean; error?: string } {
+  if (!diagnosis || typeof diagnosis !== "object") {
+    return { valid: false, error: "El diagnóstico debe ser un objeto válido." };
+  }
+
+  // Validaciones obligatorias de campos requeridos
+  const requiredKeys = ["cie10Code", "cie10Text", "snomedCode", "snomedText", "clinicalStatus", "verificationStatus"];
+  for (const key of requiredKeys) {
+    if (!diagnosis[key]) {
+      return { valid: false, error: `El campo requerido '${key}' está ausente.` };
+    }
+    if (typeof diagnosis[key] !== "string") {
+      return { valid: false, error: `El campo '${key}' debe ser de tipo cadena (string).` };
+    }
+  }
+
+  // Validación de patrón CIE-10 (ej: F41.1 o F41)
+  const cie10Pattern = /^[A-Z][0-9][0-9](\.[0-9X])?$/;
+  if (!cie10Pattern.test(diagnosis.cie10Code)) {
+    return { valid: false, error: `El código CIE-10 '${diagnosis.cie10Code}' no cumple con el formato estándar nacional (ej: F41.1).` };
+  }
+
+  // Validación de patrón SNOMED-CT (números de 6 a 18 caracteres)
+  const snomedPattern = /^[0-9]{6,18}$/;
+  if (!snomedPattern.test(diagnosis.snomedCode)) {
+    return { valid: false, error: `El código SNOMED-CT '${diagnosis.snomedCode}' no es un identificador de concepto numérico válido.` };
+  }
+
+  // Validar ENUMS
+  const allowedClinicalStatus = ["active", "recurrence", "relapse", "remission", "resolved"];
+  if (!allowedClinicalStatus.includes(diagnosis.clinicalStatus)) {
+    return { valid: false, error: `El estado clínico '${diagnosis.clinicalStatus}' es inválido. Permitidos: ${allowedClinicalStatus.join(", ")}` };
+  }
+
+  const allowedVerificationStatus = ["unconfirmed", "provisional", "differential", "confirmed", "refuted", "entered-in-error"];
+  if (!allowedVerificationStatus.includes(diagnosis.verificationStatus)) {
+    return { valid: false, error: `El nivel de confirmación '${diagnosis.verificationStatus}' es inválido. Permitidos: ${allowedVerificationStatus.join(", ")}` };
+  }
+
+  return { valid: true };
+}
+
+/**
+ * Serializa un diagnóstico estructurado a un formato legible por humanos en texto plano
+ * para mantener retrocompatibilidad estética con visualizadores de texto libre de legajos.
+ */
+export function formatCodifiedDiagnosisToString(diagnosis: CodifiedDiagnosis): string {
+  return `[CIE-10: ${diagnosis.cie10Code} - ${diagnosis.cie10Text}] [SNOMED-CT: ${diagnosis.snomedCode} - ${diagnosis.snomedText}] (${diagnosis.clinicalStatus}/${diagnosis.verificationStatus})`;
+}
+
+/**
+ * Intenta parsear un diagnóstico codificado desde una cadena serializada.
+ * Si no cumple con el formato, retorna null para indicar que requiere re-codificación.
+ */
+export function parseCodifiedDiagnosisFromString(str: string | null | undefined): CodifiedDiagnosis | null {
+  if (!str) return null;
+  try {
+    const cie10Match = str.match(/\[CIE-10:\s*([^\]]+?)\s*-\s*([^\]]+?)\]/);
+    const snomedMatch = str.match(/\[SNOMED-CT:\s*([^\]]+?)\s*-\s*([^\]]+?)\]/);
+    const statusMatch = str.match(/\(([^/)]+?)\/([^/)]+?)\)/);
+
+    if (cie10Match && snomedMatch && statusMatch) {
+      return {
+        cie10Code: cie10Match[1].trim(),
+        cie10Text: cie10Match[2].trim(),
+        snomedCode: snomedMatch[1].trim(),
+        snomedText: snomedMatch[2].trim(),
+        clinicalStatus: statusMatch[1].trim() as any,
+        verificationStatus: statusMatch[2].trim() as any
+      };
+    }
+  } catch {}
+  return null;
+}
